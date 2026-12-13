@@ -33,7 +33,8 @@ public final class CGDisplayHardware: DisplayHardware {
                 id: id,
                 name: names[id] ?? (builtin ? "Built-in Display" : "Display \(id)"),
                 isBuiltin: builtin,
-                isEnabled: active.contains(id)
+                isEnabled: active.contains(id),
+                stableKey: "\(CGDisplayVendorNumber(id))-\(CGDisplayModelNumber(id))-\(CGDisplaySerialNumber(id))"
             )
         }
     }

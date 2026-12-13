@@ -28,7 +28,9 @@ swift test
 
 ## Using it
 
-Click the display icon in the menu bar. Every display is listed by name, the internal one marked "(built-in)", each with a checkmark toggle. Below them: "Re-enable all" and "Quit".
+Click the shark fin in the menu bar. Every display is listed by name, the internal one marked "(built-in)", each with a checkmark toggle. Below them: "Rename…", "Re-enable all" and "Quit".
+
+"Rename…" gives a display an alias that is shown in this menu only (leave it empty to go back to the system name). Aliases are saved in `~/Library/Application Support/DisplayToggle/aliases.json`, keyed by the monitor's vendor, model and serial number, so they survive replugging and restarts.
 
 ## Safety rules
 
@@ -54,5 +56,6 @@ A turned-off display disappears from macOS's own display lists (verified on macO
 - **No watchdog.** A hard crash or `kill -9` can't run any cleanup. Recovery: launch the app again (it turns everything back on at startup), unplug and replug the display, or log out. If the built-in display is the one that is off and the app is gone, plug in or wake an external display, or log out.
 - Tested only on one MacBook Pro (M1 Pro) running macOS 26.7.3 with one external display. Not tested on macOS 27, with several external displays, or with mirroring.
 - When the last real display goes away, macOS adds a hidden stand-in display (vendor `unkn`, model `virt`). The app ignores it; if a future macOS changes how that stand-in looks, rule 2 could stop working.
+- Two identical monitors that report the same serial number (some report 0) share one alias.
 - Displays that were never shown to the app while on are named "Display <id>" until they're on.
 - Out of scope: App Store, signing/notarization, DDC power-off, hotkeys, profiles, launch at login.
