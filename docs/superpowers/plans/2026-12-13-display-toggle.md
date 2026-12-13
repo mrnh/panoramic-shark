@@ -28,7 +28,7 @@
 2. Built-in disabled, external unplugged → built-in comes back without user action (test: `externalUnpluggedReEnablesBuiltin`).
 3. Two externals, built-in off, one external unplugged → nothing changes (test: `oneOfTwoExternalsUnpluggedChangesNothing`).
 4. Hardware call fails (CGError) → state is re-read, no crash, error surfaced in menu (test: `failedToggleKeepsStateAndReportsError`).
-5. A previously disabled display that was unplugged while off is forgotten, not "re-enabled" forever (test: `unpluggedRememberedDisplayIsForgotten` — forgotten after it is absent from the online list *and* from the active list for one reconfiguration while we are not mid-toggle).
+5. A display turned off and then unplugged while off is forgotten after a successful re-enable call; a *failed* re-enable keeps it listed so it can be retried (tests: `reEnabledDisplayThatIsGoneIsForgotten`, `failedReEnableKeepsRememberedDisplay`).
 
 ---
 
@@ -68,9 +68,9 @@
   - `func reEnableAll()`
   - `func handleReconfiguration()` — refresh, then enable `displaysToReEnable(afterReconfiguration:)`. (Safety 2)
   - `func shutdown()` — re-enable all (Quit/signals).
-  - Remembers ids it disabled (`disabledByUs: Set<UInt32>` with names); `displays` = online list merged with remembered disabled ones not in it (Review Focus 1). A remembered id is dropped once `setEnabled(id, true)` fails after it is absent from the online list (Review Focus 5).
+  - Remembers ids it disabled (`disabledByUs: Set<UInt32>` with names); `displays` = online list merged with remembered disabled ones not in it (Review Focus 1). A remembered id is dropped once `setEnabled(id, true)` succeeds (Review Focus 5).
 
-- [ ] Step 1: tests `launchReEnablesEverything`, `launchReEnablesPersistedDisplays`, `toggleRefusesLastActive`, `toggleDisablesAndRefreshes`, `rememberedDisabledDisplayIsReEnabled`, `externalUnpluggedReEnablesBuiltin` (controller-level), `failedToggleKeepsStateAndReportsError`, `unpluggedRememberedDisplayIsForgotten`, `shutdownReEnablesAll`.
+- [ ] Step 1: tests `launchReEnablesEverything`, `launchReEnablesPersistedDisplays`, `toggleRefusesLastActive`, `toggleDisablesAndRefreshes`, `rememberedDisabledDisplayIsReEnabled`, `externalUnpluggedReEnablesBuiltin` (controller-level), `failedToggleKeepsStateAndReportsError`, `reEnabledDisplayThatIsGoneIsForgotten`, `failedReEnableKeepsRememberedDisplay`, `shutdownReEnablesAll`.
 - [ ] Step 2: `swift test` → fail. Step 3: implement. Step 4: pass. Commit.
 
 ### Task 3: CoreGraphics hardware layer + app
