@@ -53,5 +53,6 @@ A turned-off display disappears from macOS's own display lists (verified on macO
 - **Private API.** `CGSConfigureDisplayEnabled` is undocumented and can break with any macOS update. If it disappears, the menu says so and toggling does nothing.
 - **No watchdog.** A hard crash or `kill -9` can't run any cleanup. Recovery: launch the app again (it turns everything back on at startup), unplug and replug the display, or log out. If the built-in display is the one that is off and the app is gone, plug in or wake an external display, or log out.
 - Tested only on one MacBook Pro (M1 Pro) running macOS 26.7.3 with one external display. Not tested on macOS 27, with several external displays, or with mirroring.
+- When the last real display goes away, macOS adds a hidden stand-in display (vendor `unkn`, model `virt`). The app ignores it; if a future macOS changes how that stand-in looks, rule 2 could stop working.
 - Displays that were never shown to the app while on are named "Display <id>" until they're on.
 - Out of scope: App Store, signing/notarization, DDC power-off, hotkeys, profiles, launch at login.

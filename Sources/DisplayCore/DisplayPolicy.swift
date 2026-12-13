@@ -32,4 +32,15 @@ public enum DisplayPolicy {
     public static func menuTitle(for display: Display) -> String {
         display.isBuiltin ? "\(display.name) (built-in)" : display.name
     }
+
+    /// macOS adds a stand-in display when the last active display goes away
+    /// (seen on 26.7.3: vendor 'unkn', model 'virt'). It is not a real monitor,
+    /// so it must not count as an external display for safety rule 2.
+    public static func isPlaceholder(vendor: UInt32, model: UInt32) -> Bool {
+        vendor == fourCC("unkn") && model == fourCC("virt")
+    }
+
+    private static func fourCC(_ s: StaticString) -> UInt32 {
+        s.withUTF8Buffer { $0.reduce(0) { $0 << 8 | UInt32($1) } }
+    }
 }

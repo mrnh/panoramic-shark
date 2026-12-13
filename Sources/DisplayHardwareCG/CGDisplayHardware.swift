@@ -22,7 +22,12 @@ public final class CGDisplayHardware: DisplayHardware {
     public func onlineDisplays() -> [Display] {
         rememberScreenNames()
         let active = Set(Self.ids(CGGetActiveDisplayList))
-        return Self.ids(CGGetOnlineDisplayList).map { id in
+        return Self.ids(CGGetOnlineDisplayList).filter { id in
+            // A display being unplugged can linger for a moment with every
+            // property reading 0xFFFFFFFF (and CGDisplayIsBuiltin = -1).
+            CGDisplayVendorNumber(id) != .max &&
+            !DisplayPolicy.isPlaceholder(vendor: CGDisplayVendorNumber(id), model: CGDisplayModelNumber(id))
+        }.map { id in
             let builtin = CGDisplayIsBuiltin(id) != 0
             return Display(
                 id: id,

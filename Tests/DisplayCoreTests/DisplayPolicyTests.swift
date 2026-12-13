@@ -54,4 +54,15 @@ let ext2On = Display(id: 4, name: "Dell", isBuiltin: false, isEnabled: true)
         #expect(DisplayPolicy.menuTitle(for: builtinOn) == "Color LCD (built-in)")
         #expect(DisplayPolicy.menuTitle(for: extOn) == "LEN L27q-30")
     }
+
+    // Seen on macOS 26.7.3 when the last active display was unplugged:
+    // vendor 1970170734 ('unkn'), model 1986622068 ('virt'), 0x0 mm.
+    @Test func macOSStandInDisplayIsPlaceholder() {
+        #expect(DisplayPolicy.isPlaceholder(vendor: 1970170734, model: 1986622068))
+    }
+
+    @Test func realDisplaysAreNotPlaceholders() {
+        #expect(!DisplayPolicy.isPlaceholder(vendor: 12462, model: 26108)) // LEN L27q-30
+        #expect(!DisplayPolicy.isPlaceholder(vendor: 1552, model: 41039))  // built-in
+    }
 }
