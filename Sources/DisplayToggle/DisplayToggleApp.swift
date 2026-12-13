@@ -8,6 +8,7 @@ struct DisplayToggleApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var controller: DisplayController
     @StateObject private var aliases = AliasModel()
+    @StateObject private var launchAtLogin = LaunchAtLoginModel()
 
     init() {
         let controller = DisplayController(hardware: CGDisplayHardware(), store: FileDisabledStore.standard())
@@ -17,7 +18,7 @@ struct DisplayToggleApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            DisplayMenu(controller: controller, aliases: aliases)
+            DisplayMenu(controller: controller, aliases: aliases, launchAtLogin: launchAtLogin)
         } label: {
             Image(nsImage: SharkFinIcon.image)
         }
@@ -27,6 +28,7 @@ struct DisplayToggleApp: App {
 struct DisplayMenu: View {
     @ObservedObject var controller: DisplayController
     @ObservedObject var aliases: AliasModel
+    @ObservedObject var launchAtLogin: LaunchAtLoginModel
 
     var body: some View {
         if !CGDisplayHardware.isAvailable {
@@ -50,6 +52,22 @@ struct DisplayMenu: View {
             }
         }
         Button("Re-enable all") { controller.reEnableAll() }
+        Divider()
+        Toggle("Launch at login", isOn: Binding(
+            get: { launchAtLogin.state.isOn },
+            set: { _ in launchAtLogin.toggle() }
+        ))
+        .disabled(!launchAtLogin.state.isToggleEnabled)
+        if let note = launchAtLogin.state.note {
+            Text(note)
+        }
+        if launchAtLogin.state.showsApprovalButton {
+            Button("Open Login Items Settings…") { launchAtLogin.openLoginItemsSettings() }
+        }
+        if let error = launchAtLogin.error {
+            Text(error)
+        }
+        Divider()
         Button("Quit") {
             controller.shutdown()
             NSApp.terminate(nil)

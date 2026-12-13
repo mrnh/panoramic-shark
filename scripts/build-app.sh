@@ -1,6 +1,11 @@
 #!/bin/bash
 # Builds build/DisplayToggle.app (menu bar only, ad-hoc signed for local use).
+#   ./scripts/build-app.sh            build only
+#   ./scripts/build-app.sh --install  also copy it to /Applications (needed for
+#                                     a dependable "Launch at login")
 set -euo pipefail
+INSTALL=0
+[ "${1:-}" = "--install" ] && INSTALL=1
 cd "$(dirname "$0")/.."
 
 # xcode-select may point at the Command Line Tools; prefer the full Xcode if it exists.
@@ -33,3 +38,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign --force --sign - "$APP"
 echo "Built $APP"
+
+if [ "$INSTALL" = 1 ]; then
+  # Quit a running copy first; quitting turns every display back on.
+  pkill -TERM -x DisplayToggle 2>/dev/null && sleep 1 || true
+  rm -rf /Applications/DisplayToggle.app
+  cp -R "$APP" /Applications/
+  echo "Installed /Applications/DisplayToggle.app (start it with: open /Applications/DisplayToggle.app)"
+fi
