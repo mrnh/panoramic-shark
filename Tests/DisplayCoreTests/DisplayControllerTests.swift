@@ -144,4 +144,24 @@ import Testing
         #expect(!c.canToggle(1))
         #expect(c.canToggle(3))
     }
+
+    @Test func displayStillListedRightAfterDisableIsNotForgotten() {
+        let (c, hw, store) = make([builtinOn, extOn])
+        c.launch()
+        hw.staleAfterNextSet = [builtinOn, extOn]
+        c.toggle(3)
+        #expect(store.saved == [extOff])
+        c.handleReconfiguration()
+        #expect(c.displays == [builtinOn, extOff])
+    }
+
+    @Test func displayTurnedOnElsewhereIsForgottenOnReconfiguration() {
+        let (c, hw, store) = make([builtinOn, extOn])
+        c.launch()
+        c.toggle(3)
+        hw.connected[1].isEnabled = true
+        c.handleReconfiguration()
+        #expect(c.displays == [builtinOn, extOn])
+        #expect(store.saved.isEmpty)
+    }
 }

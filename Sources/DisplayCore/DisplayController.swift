@@ -61,6 +61,10 @@ public final class DisplayController: ObservableObject {
 
     /// Safety rule 2: called after displays were plugged in or out.
     public func handleReconfiguration() {
+        // macOS has settled on a new configuration: a remembered display that is
+        // active again was turned on by someone else. (Not done in every refresh:
+        // right after our own "off" call the list can still show it as active.)
+        for d in hardware.onlineDisplays() where d.isEnabled { disabledByUs[d.id] = nil }
         refresh()
         let ids = DisplayPolicy.displaysToReEnable(afterReconfiguration: displays)
         guard !ids.isEmpty else { return }
@@ -86,8 +90,6 @@ public final class DisplayController: ObservableObject {
     private func refresh() {
         let online = hardware.onlineDisplays()
         let onlineIDs = Set(online.map(\.id))
-        // Someone else turned a remembered display back on.
-        for d in online where d.isEnabled { disabledByUs[d.id] = nil }
         let remembered = disabledByUs.values.filter { !onlineIDs.contains($0.id) }
         displays = (online + remembered).sorted {
             $0.isBuiltin != $1.isBuiltin ? $0.isBuiltin : $0.id < $1.id
