@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import DisplayCore
+import DisplayHardwareCG
 
 /// Wires the controller to the OS: launch, quit, signals, plug/unplug events.
 @MainActor
@@ -14,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory) // no Dock icon, also under `swift run`
         Self.shared = self
         Self.controller.launch()
+        FileHandle.standardError.write(Data("DisplayToggle: launched, re-enabled all displays\n".utf8))
         installSignalHandlers()
         CGDisplayRegisterReconfigurationCallback(Self.reconfigurationCallback, nil)
     }
@@ -29,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             source.setEventHandler {
                 MainActor.assumeIsolated {
                     Self.controller.shutdown()
+                    FileHandle.standardError.write(Data("DisplayToggle: signal \(sig), re-enabled all displays\n".utf8))
                     exit(0)
                 }
             }

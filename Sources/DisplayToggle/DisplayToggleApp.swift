@@ -1,5 +1,6 @@
 import AppKit
 import DisplayCore
+import DisplayHardwareCG
 import SwiftUI
 
 @main

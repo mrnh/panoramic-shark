@@ -13,13 +13,13 @@ private let configureDisplayEnabled: ConfigureEnabledFn? = {
 
 /// The only code that talks to the real displays. Kept as thin as possible.
 @MainActor
-final class CGDisplayHardware: DisplayHardware {
-    static var isAvailable: Bool { configureDisplayEnabled != nil }
+public final class CGDisplayHardware: DisplayHardware {
+    public static var isAvailable: Bool { configureDisplayEnabled != nil }
 
     /// Names seen while a display was active (NSScreen forgets disabled ones).
     private var names: [UInt32: String] = [:]
 
-    func onlineDisplays() -> [Display] {
+    public func onlineDisplays() -> [Display] {
         rememberScreenNames()
         let active = Set(Self.ids(CGGetActiveDisplayList))
         return Self.ids(CGGetOnlineDisplayList).map { id in
@@ -33,7 +33,7 @@ final class CGDisplayHardware: DisplayHardware {
         }
     }
 
-    func setEnabled(_ id: UInt32, _ enabled: Bool) -> Bool {
+    public func setEnabled(_ id: UInt32, _ enabled: Bool) -> Bool {
         guard let configureDisplayEnabled else { return false }
         var config: CGDisplayConfigRef?
         guard CGBeginDisplayConfiguration(&config) == .success else { return false }
@@ -44,6 +44,8 @@ final class CGDisplayHardware: DisplayHardware {
         // .forSession: logging out always brings every display back.
         return CGCompleteDisplayConfiguration(config, .forSession) == .success
     }
+
+    public init() {}
 
     private func rememberScreenNames() {
         for screen in NSScreen.screens {
