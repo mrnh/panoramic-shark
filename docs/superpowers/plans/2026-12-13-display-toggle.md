@@ -24,7 +24,7 @@
 
 ## Review Focus
 
-1. Disabled display vanishes from `CGGetOnlineDisplayList` → controller must keep remembering it so "Re-enable all" still finds it (test: `rememberedDisabledDisplayIsReEnabled`).
+1. Disabled display vanishes from `CGGetOnlineDisplayList` (confirmed by the spike on macOS 26.7.3) → controller remembers ids it disabled, persisted through a `DisabledStore`, so "Re-enable all" and the next launch (even after a crash) still find them (tests: `rememberedDisabledDisplayIsReEnabled`, `launchReEnablesPersistedDisplays`).
 2. Built-in disabled, external unplugged → built-in comes back without user action (test: `externalUnpluggedReEnablesBuiltin`).
 3. Two externals, built-in off, one external unplugged → nothing changes (test: `oneOfTwoExternalsUnpluggedChangesNothing`).
 4. Hardware call fails (CGError) → state is re-read, no crash, error surfaced in menu (test: `failedToggleKeepsStateAndReportsError`).
@@ -59,9 +59,10 @@
 
 **Interfaces — Consumes:** Task 1. **Produces:**
 - `public protocol DisplayHardware: AnyObject { func onlineDisplays() -> [Display]; func setEnabled(_ id: UInt32, _ enabled: Bool) -> Bool }` (true = success)
+- `public protocol DisabledStore: AnyObject { func load() -> [Display]; func save(_ displays: [Display]) }` (app uses a JSON file in Application Support; tests use an in-memory store)
 - `@MainActor public final class DisplayController: ObservableObject`
   - `@Published public private(set) var displays: [Display]`, `@Published public private(set) var lastError: String?`
-  - `init(hardware: DisplayHardware)`
+  - `init(hardware: DisplayHardware, store: DisabledStore)`
   - `func launch()` — re-enable all, then refresh. (Safety 3)
   - `func toggle(_ id: UInt32)` — refuse disabling if `!canDisable`; else call hardware, refresh; on failure set `lastError`.
   - `func reEnableAll()`
@@ -69,7 +70,7 @@
   - `func shutdown()` — re-enable all (Quit/signals).
   - Remembers ids it disabled (`disabledByUs: Set<UInt32>` with names); `displays` = online list merged with remembered disabled ones not in it (Review Focus 1). A remembered id is dropped once `setEnabled(id, true)` fails after it is absent from the online list (Review Focus 5).
 
-- [ ] Step 1: tests `launchReEnablesEverything`, `toggleRefusesLastActive`, `toggleDisablesAndRefreshes`, `rememberedDisabledDisplayIsReEnabled`, `externalUnpluggedReEnablesBuiltin` (controller-level), `failedToggleKeepsStateAndReportsError`, `unpluggedRememberedDisplayIsForgotten`, `shutdownReEnablesAll`.
+- [ ] Step 1: tests `launchReEnablesEverything`, `launchReEnablesPersistedDisplays`, `toggleRefusesLastActive`, `toggleDisablesAndRefreshes`, `rememberedDisabledDisplayIsReEnabled`, `externalUnpluggedReEnablesBuiltin` (controller-level), `failedToggleKeepsStateAndReportsError`, `unpluggedRememberedDisplayIsForgotten`, `shutdownReEnablesAll`.
 - [ ] Step 2: `swift test` → fail. Step 3: implement. Step 4: pass. Commit.
 
 ### Task 3: CoreGraphics hardware layer + app
