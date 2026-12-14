@@ -60,6 +60,7 @@ A turned-off display disappears from macOS's own display lists (verified on macO
 
 ## Known limitations
 
+- **Spotlight workaround.** On macOS 27, after a display is switched on or off this way, Spotlight (and its app launcher) can keep the old screen layout and open off-screen. The app therefore restarts the "Siri AI" process (`com.apple.campo`, which hosts Spotlight's panel) about a second after each switch it makes; it relaunches by itself. A Siri conversation open at that moment is closed. Asking macOS to re-scan displays (`SLSDetectDisplays`) did not help.
 - **Private API.** `CGSConfigureDisplayEnabled` is undocumented and can break with any macOS update. If it disappears, the menu says so and toggling does nothing.
 - **No watchdog.** A hard crash or `kill -9` can't run any cleanup. Recovery: launch the app again (it turns everything back on at startup), unplug and replug the display, or log out. If the built-in display is the one that is off and the app is gone, plug in or wake an external display, or log out.
 - Tested on one MacBook Pro (M1 Pro) with one external display, on macOS 26.7.3 (all display features) and macOS 27.2.1 (launch at login, and the private display call still loads). Not tested with several external displays or with mirroring.
