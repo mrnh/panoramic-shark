@@ -9,11 +9,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var controller: DisplayController!
     private var signalSources: [DispatchSourceSignal] = []
     private var pendingReconfiguration: DispatchWorkItem?
+    private let spotlightRefresher = SpotlightRefresher()
     private static weak var shared: AppDelegate?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory) // no Dock icon, also under `swift run`
         Self.shared = self
+        let refresher = spotlightRefresher
+        Self.controller.onLayoutChange = { refresher.scheduleRestart() }
         Self.controller.launch()
         FileHandle.standardError.write(Data("DisplayToggle: launched, re-enabled all displays\n".utf8))
         installSignalHandlers()

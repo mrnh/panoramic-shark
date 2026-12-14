@@ -5,6 +5,8 @@ import Combine
 public final class DisplayController: ObservableObject {
     @Published public private(set) var displays: [Display] = []
     @Published public private(set) var lastError: String?
+    /// Called after this controller actually turned a display on or off.
+    public var onLayoutChange: (() -> Void)?
 
     private let hardware: DisplayHardware
     private let store: DisabledStore
@@ -43,6 +45,7 @@ public final class DisplayController: ObservableObject {
                 disabledByUs[id] = off
                 persist()
                 lastError = nil
+                onLayoutChange?()
             } else {
                 lastError = "Could not turn off \(d.name)."
             }
@@ -76,14 +79,17 @@ public final class DisplayController: ObservableObject {
     /// succeeds, even if it does not come back (it was unplugged while off).
     private func enable(_ ids: [UInt32]) -> Bool {
         var allOK = true
+        var changed = false
         for id in ids {
             if hardware.setEnabled(id, true) {
                 disabledByUs[id] = nil
+                changed = true
             } else {
                 allOK = false
             }
         }
         persist()
+        if changed { onLayoutChange?() }
         return allOK
     }
 

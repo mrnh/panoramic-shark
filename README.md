@@ -20,6 +20,12 @@ Or build a proper `.app` (no Dock icon via `LSUIElement`, ad-hoc signed for loca
 ./scripts/build-app.sh && open build/DisplayToggle.app
 ```
 
+To keep it, install it to `/Applications` (this quits a running copy first) and start it from there:
+
+```bash
+./scripts/build-app.sh --install && open /Applications/DisplayToggle.app
+```
+
 Run the tests:
 
 ```bash
@@ -28,7 +34,9 @@ swift test
 
 ## Using it
 
-Click the shark fin in the menu bar. Every display is listed by name, the internal one marked "(built-in)", each with a checkmark toggle. Below them: "Rename…", "Re-enable all" and "Quit".
+Click the shark fin in the menu bar. Every display is listed by name, the internal one marked "(built-in)", each with a checkmark toggle. Below them: "Rename…", "Re-enable all", "Launch at login" and "Quit".
+
+"Launch at login" registers the app as a login item (`SMAppService.mainApp`), so it starts by itself after a reboot or login. It only works when the app was started as `DisplayToggle.app`; under `swift run` the row is greyed out. Install to `/Applications` first, so the login item points at a copy that stays put. If macOS asks for approval, the menu shows "Open Login Items Settings…". You can also check or remove it in System Settings → General → Login Items.
 
 "Rename…" gives a display an alias that is shown in this menu only (leave it empty to go back to the system name). Aliases are saved in `~/Library/Application Support/DisplayToggle/aliases.json`, keyed by the monitor's vendor, model and serial number, so they survive replugging and restarts.
 
@@ -52,10 +60,12 @@ A turned-off display disappears from macOS's own display lists (verified on macO
 
 ## Known limitations
 
+- **Spotlight workaround.** On macOS 27, after a display is switched on or off this way, Spotlight (and its app launcher) can keep the old screen layout and open off-screen. The app therefore restarts the "Siri AI" process (`com.apple.campo`, which hosts Spotlight's panel) about a second after each switch it makes; it relaunches by itself. A Siri conversation open at that moment is closed. Asking macOS to re-scan displays (`SLSDetectDisplays`) did not help.
 - **Private API.** `CGSConfigureDisplayEnabled` is undocumented and can break with any macOS update. If it disappears, the menu says so and toggling does nothing.
 - **No watchdog.** A hard crash or `kill -9` can't run any cleanup. Recovery: launch the app again (it turns everything back on at startup), unplug and replug the display, or log out. If the built-in display is the one that is off and the app is gone, plug in or wake an external display, or log out.
-- Tested only on one MacBook Pro (M1 Pro) running macOS 26.7.3 with one external display. Not tested on macOS 27, with several external displays, or with mirroring.
+- Tested on one MacBook Pro (M1 Pro) with one external display, on macOS 26.7.3 (all display features) and macOS 27.2.1 (launch at login, and the private display call still loads). Not tested with several external displays or with mirroring.
+- Rebuilding with `--install` replaces the app in place, so the login item keeps working; building only into `build/` while the login item points at `/Applications` means login starts the older installed copy.
 - When the last real display goes away, macOS adds a hidden stand-in display (vendor `unkn`, model `virt`). The app ignores it; if a future macOS changes how that stand-in looks, rule 2 could stop working.
 - Two identical monitors that report the same serial number (some report 0) share one alias.
 - Displays that were never shown to the app while on are named "Display <id>" until they're on.
-- Out of scope: App Store, signing/notarization, DDC power-off, hotkeys, profiles, launch at login.
+- Out of scope: App Store, signing/notarization, DDC power-off, hotkeys, profiles.
