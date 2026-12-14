@@ -164,4 +164,76 @@ import Testing
         #expect(c.displays == [builtinOn, extOn])
         #expect(store.saved.isEmpty)
     }
+
+    // Spotlight (Siri AI) keeps the old screen layout after our switches,
+    // so the app restarts it whenever the controller changed the layout.
+    func counting(_ c: DisplayController) -> () -> Int {
+        var n = 0
+        c.onLayoutChange = { n += 1 }
+        return { n }
+    }
+
+    @Test func toggleOffReportsLayoutChange() {
+        let (c, _, _) = make([builtinOn, extOn])
+        c.launch()
+        let changes = counting(c)
+        c.toggle(1)
+        #expect(changes() == 1)
+    }
+
+    @Test func toggleOnReportsLayoutChange() {
+        let (c, _, _) = make([builtinOn, extOn])
+        c.launch()
+        c.toggle(1)
+        let changes = counting(c)
+        c.toggle(1)
+        #expect(changes() == 1)
+    }
+
+    @Test func refusedToggleReportsNothing() {
+        let (c, _, _) = make([builtinOn, extOn])
+        c.launch()
+        c.toggle(3)
+        let changes = counting(c)
+        c.toggle(1)
+        #expect(changes() == 0)
+    }
+
+    @Test func failedToggleReportsNothing() {
+        let (c, hw, _) = make([builtinOn, extOn])
+        c.launch()
+        hw.failingIDs = [3]
+        let changes = counting(c)
+        c.toggle(3)
+        #expect(changes() == 0)
+    }
+
+    @Test func reEnableAllReportsOnlyWhenSomethingWasOff() {
+        let (c, _, _) = make([builtinOn, extOn])
+        c.launch()
+        let changes = counting(c)
+        c.reEnableAll()
+        #expect(changes() == 0)
+        c.toggle(3)
+        c.reEnableAll()
+        #expect(changes() == 2)
+    }
+
+    @Test func autoReEnableOnUnplugReportsLayoutChange() {
+        let (c, hw, _) = make([builtinOn, extOn])
+        c.launch()
+        c.toggle(1)
+        let changes = counting(c)
+        hw.unplug(3)
+        c.handleReconfiguration()
+        #expect(changes() == 1)
+    }
+
+    @Test func plainReconfigurationReportsNothing() {
+        let (c, _, _) = make([builtinOn, extOn])
+        c.launch()
+        let changes = counting(c)
+        c.handleReconfiguration()
+        #expect(changes() == 0)
+    }
 }
