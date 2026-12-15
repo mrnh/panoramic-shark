@@ -50,7 +50,7 @@ Display changes are made "for this session" only, so logging out (or restarting)
 
 ## How it works
 
-- Icons: `Assets/shark-fin-source.png` is the artwork. `python3 scripts/make-icons.py` (needs Pillow) regenerates the menu bar template image (`Sources/DisplayToggle/MenuBarIconData.swift`, 1x and 2x) and `Assets/AppIcon.icns`, which `build-app.sh` puts into the app.
+- Icons: `Assets/shark-fin-source.png` is the artwork. `python3 scripts/make-icons.py` (needs Pillow) regenerates the menu bar template image (`Sources/DisplayToggle/MenuBarIconData.swift`, 1x and 2x; a simplified one-wave, mirrored version, because the thin waves blur on 1x screens) and `Assets/AppIcon.icns`, which `build-app.sh` puts into the app.
 
 - `Sources/DisplayCore`: the pure safety policy (`DisplayPolicy`), the `DisplayController` that applies it, and a small JSON store. Fully unit-tested with a fake display layer (`Tests/DisplayCoreTests`).
 - `Sources/DisplayHardwareCG`: the thin hardware layer. It lists displays with `CGGetOnlineDisplayList`/`CGGetActiveDisplayList`, names them with `NSScreen.localizedName`, and switches them with the private CoreGraphics call `CGSConfigureDisplayEnabled`, loaded at runtime with `dlsym`.
